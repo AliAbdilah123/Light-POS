@@ -871,6 +871,7 @@ button.table-row {
 .sold-menu-legend i { width: 8px; height: 8px; border-radius: 50%; }
 .catalog-tabs { margin: 20px 0 16px; width: max-content; }
 @media (max-width: 600px) { .sold-menu-summary { width: 100%; justify-content: space-between; } }
+.bar-chart-scroll { max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
 .bar-chart, .hour-chart {
   height: 250px; display: flex; align-items: end; gap: clamp(8px, 2.4vw, 26px);
   border-bottom: 1px solid var(--line); padding: 12px; justify-content: space-around;
@@ -888,6 +889,8 @@ button.table-row {
   border-radius: 4px 4px 0 0;
 }
 .bar-chart small, .hour-chart small { color: var(--muted); font-size: 0.68rem; }
+.bar-chart-dense { min-width: 720px; }
+.bar-chart-dense > div:not(:first-child):not(:last-child):not(:nth-child(5n + 1)) small { visibility: hidden; }
 .day-bars { display: grid; gap: 8px; }
 .insight {
   display: flex; align-items: center; justify-content: space-between;

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   BarChart3,
   ClipboardCheck,
@@ -24,6 +25,7 @@ import { useStore } from '../store';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
 import { Card } from '../components/ui/card';
+import { EmptyState } from '../components/ui/empty-state';
 import { Input } from '../components/ui/input';
 import { NumberInput } from '../components/ui/number-input';
 import { NativeSelect as Select } from '../components/ui/native-select';
@@ -288,20 +290,23 @@ export function RevenuePage() {
           meta={`${label(start)} – ${label(end)} · Asia/Jakarta · ${inRange.length} paid orders`}
         />
         {series.length ? (
-          <div
-            className="bar-chart"
-            role="img"
-            aria-label={`Revenue by day from ${label(start)} to ${label(end)}`}
-          >
-            {series.map((x) => (
-              <div key={x.day}>
-                <span
-                  style={{ height: `${Math.max(2, (x.total / peak) * 100)}%` }}
-                  title={idr(x.total)}
-                />
-                <small>{label(x.day)}</small>
-              </div>
-            ))}
+          <div className="bar-chart-scroll">
+            <div
+              className={`bar-chart${series.length > 7 ? ' bar-chart-dense' : ''}`}
+              role="list"
+              aria-label={`Revenue by day from ${label(start)} to ${label(end)}`}
+            >
+              {series.map((x) => (
+                <div key={x.day} role="listitem" aria-label={`${label(x.day)} · ${idr(x.total)}`}>
+                  <span
+                    aria-hidden="true"
+                    style={{ height: `${Math.max(2, (x.total / peak) * 100)}%` }}
+                    title={idr(x.total)}
+                  />
+                  <small>{label(x.day)} · {idr(x.total)}</small>
+                </div>
+              ))}
+            </div>
           </div>
         ) : (
           <p className="muted">No paid orders in this period.</p>
@@ -1282,6 +1287,9 @@ export function ProfitabilityPage() {
 
 export function ManagerSop() {
   const s = useStore();
+  const canManageSop = s.user.capabilities
+    ? s.user.capabilities.includes('adminSop')
+    : ['admin', 'superadmin'].includes(s.role);
   const activeSops = s.data.sops.filter((x) => x.active);
   const [sopId, setSopId] = useState(activeSops[0]?.id || '');
   const sop = activeSops.find((x) => x.id === sopId) || activeSops[0];
@@ -1327,7 +1335,10 @@ export function ManagerSop() {
           title="SOP run & day notes"
           description="Complete the assigned checklist with visible progress and immutable history."
         />
-        <p className="muted">No SOP templates are published for this business yet.</p>
+        <EmptyState title="No published SOP templates">
+          <p>An admin must create and publish an SOP template before the team can run it.</p>
+          {canManageSop && <Link to="/admin/sop">Manage SOP templates</Link>}
+        </EmptyState>
       </>
     );
   return (

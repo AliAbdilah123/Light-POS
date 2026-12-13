@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-13 — QA product improvements
+- Kept 7-day and 30-day revenue charts contained with native horizontal overflow, thinned dense labels, and accessible daily values.
+- Added visible accessible prerequisite guidance for Hold, Review & pay, and Create session QR without changing transaction rules.
+- Clarified newest-sale timing with relative age and full WIB timestamps, distinguished unset monthly targets, and added actionable Insights and SOP empty states with role-aware links.
+- Added a development QA checklist; the existing seed already provides targets, paid orders across dates and hours, published SOPs, active tables, and active menus, so no seed or database changes were required.
+
 ## 2026-11-25 — Remote table ordering
 - Added expiring per-table remote ordering sessions with one active session per table, printable QR cards, shareable customer links, and an admin-settable tenant default duration (60 minutes by default).
 - Added a guest-only mobile ordering page with no staff navigation, idempotent submissions, and live pending/approved/rejected status; customer submissions never create confirmed orders or reserve stock.

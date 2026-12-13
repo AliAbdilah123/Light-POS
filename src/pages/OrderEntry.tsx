@@ -125,6 +125,15 @@ export function OrderEntry() {
   const needsTable = !!s.data.orderTypes.find((x) => x.name === s.service)
     ?.requiresTable;
   const blocked = needsTable && !s.tableIds.length;
+  const actionsDisabled = !s.cart.length || !s.service || blocked;
+  const missingPrerequisites = [
+    !s.cart.length && 'add an item',
+    !s.service && 'select an order type',
+    blocked && 'select a table',
+  ].filter(Boolean) as string[];
+  const actionGuidance = missingPrerequisites.length
+    ? `${missingPrerequisites.length > 1 ? `${missingPrerequisites.slice(0, -1).join(', ')} and ${missingPrerequisites.at(-1)}` : missingPrerequisites[0]} to hold or review this order.`
+    : '';
   const total = s.totals.total;
   const cashGiven = Number(tendered || 0);
   const change = Math.max(0, cashGiven - total);
@@ -726,15 +735,22 @@ export function OrderEntry() {
               <b>{idr(s.totals.total)}</b>
             </div>
             <div className="ledger-actions">
+              {actionsDisabled && (
+                <p className="hint-text" id="order-action-help">
+                  {actionGuidance[0].toUpperCase() + actionGuidance.slice(1)}
+                </p>
+              )}
               <Button
-                disabled={!s.cart.length || !s.service || blocked}
+                disabled={actionsDisabled}
+                aria-describedby={actionsDisabled ? 'order-action-help' : undefined}
                 onClick={hold}
               >
                 Hold
               </Button>
               <Button
                 variant="primary"
-                disabled={!s.cart.length || !s.service || blocked}
+                disabled={actionsDisabled}
+                aria-describedby={actionsDisabled ? 'order-action-help' : undefined}
                 onClick={() => setCheckout(true)}
               >
                 Review &amp; pay
@@ -753,7 +769,8 @@ export function OrderEntry() {
         </span>
         <Button
           variant="primary"
-          disabled={!s.cart.length || !s.service || blocked}
+          disabled={actionsDisabled}
+          aria-describedby={actionsDisabled ? 'order-action-help' : undefined}
           onClick={() => setCheckout(true)}
         >
           Review &amp; pay

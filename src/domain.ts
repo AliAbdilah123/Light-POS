@@ -22,6 +22,7 @@ export function menuAllowed(scope:MenuScope,item:MenuItem,catalog:MenuItem[]):bo
 export const capabilitiesForRole=(role:Role):readonly Capability[]=>role==='superadmin'?adminCapabilities:SYSTEM_PROFILES[role].capabilities;
 export const roleForSession=(role:Role,capabilities?:readonly Capability[]):Role=>role==='superadmin'||!capabilities?role:capabilities.includes('adminDashboard')?'admin':capabilities.includes('managerDashboard')?'manager':capabilities.includes('viewKitchen')?'kitchen':capabilities.includes('viewDisplay')?'display':'cashier';
 export const can=(role:Role,capability:Capability)=>hasCapability(capabilitiesForRole(role),capability);
+export const saleAge=(date:Date)=>{const minutes=Math.max(0,Math.floor((Date.now()-date.getTime())/60000));if(minutes<60)return`${minutes} menit lalu`;const hours=Math.floor(minutes/60);return hours<24?`${hours} jam lalu`:`${Math.floor(hours/24)} hari lalu`};
 export const dashboardPath=(role:Role)=>role==='admin'||role==='superadmin'?'/admin/dashboard':`/${role}/dashboard`;
 export type ServiceMode=string; export type OrderStatus='Held'|'Preparing'|'Ready'|'Completed'|'Voided';
 export interface OrderType {id:string;name:string;enabled:boolean;archived:boolean;requiresTable:boolean}

@@ -15,6 +15,8 @@ import {
 } from 'lucide-react';
 import {
   idr,
+  can,
+  saleAge,
   localHour,
   localWeekday,
   type MenuItem,
@@ -24,6 +26,7 @@ import { useStore } from '../store';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
 import { Card } from '../components/ui/card';
+import { EmptyState } from '../components/ui/empty-state';
 import { Input } from '../components/ui/input';
 import { NumberInput } from '../components/ui/number-input';
 import { Progress } from '../components/ui/progress';
@@ -37,6 +40,9 @@ import {
   StatusRow,
 } from '../components/molecules';
 
+const saleTime = (date: Date) =>
+  `${new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }).format(date).replace(' pukul ', ', ')} WIB`;
+
 export function AdminDashboard() {
   const s = useStore();
   const global = s.role === 'superadmin' && s.business === 'all';
@@ -49,7 +55,11 @@ export function AdminDashboard() {
   const rows = global
     ? tenants.filter((t) => t.active)
     : tenants.filter((t) => t.id === s.business);
-  const target = s.data.targets[global ? '' : s.business] || 0;
+  const targetConfigured = !global && Number.isFinite(s.data.targets[s.business]) && s.data.targets[s.business] > 0;
+  const target = targetConfigured ? s.data.targets[s.business] : 0;
+  const canConfigureTarget = s.user.capabilities
+    ? s.user.capabilities.includes('adminOperations')
+    : can(s.role, 'adminOperations');
   const revenueFor = (id: string) =>
     completed
       .filter((o) => o.businessId === id)
@@ -58,15 +68,9 @@ export function AdminDashboard() {
     completed.filter((o) => o.businessId === id).length;
   const portfolioRevenue = rows.reduce((sum, t) => sum + revenueFor(t.id), 0);
   const portfolioOrders = rows.reduce((sum, t) => sum + ordersFor(t.id), 0);
-  const freshness = completed.length
-    ? new Intl.DateTimeFormat('id-ID', {
-        hour: '2-digit',
-        minute: '2-digit',
-        timeZone: 'Asia/Jakarta',
-      }).format(
-        new Date(Math.max(...completed.map((item) => Date.parse(item.createdAt))))
-      )
-    : '';
+  const newestSale = completed.length
+    ? new Date(Math.max(...completed.map((item) => Date.parse(item.createdAt))))
+    : undefined;
   return (
     <>
       <PageHead
@@ -105,10 +109,10 @@ export function AdminDashboard() {
         />
         <Metric
           label="Newest sale"
-          value={completed.length ? freshness : '—'}
+          value={newestSale ? saleAge(newestSale) : '—'}
           help={
-            completed.length
-              ? `${completed.length} paid orders on record`
+            newestSale
+              ? saleTime(newestSale)
               : 'No paid orders yet'
           }
           icon={<Clock3 />}
@@ -137,10 +141,14 @@ export function AdminDashboard() {
                 {live ? '' : ' · Sample business'}
               </p>
               <strong className="revenue">{idr(shownRevenue)}</strong>
-              <Progress
-                label="Monthly target"
-                value={live && target > 0 ? (shownRevenue / target) * 100 : 0}
-              />
+              {live && !targetConfigured ? (
+                <p className="definition">Target belum diatur{canConfigureTarget && <> · <Link to="/admin/operations">Atur target</Link></>}</p>
+              ) : (
+                <Progress
+                  label="Monthly target"
+                  value={live && target > 0 ? (shownRevenue / target) * 100 : 0}
+                />
+              )}
               <div className="mini-stats">
                 <span>
                   <b>{shownOrders}</b> orders
@@ -195,7 +203,15 @@ export function AdminDashboard() {
 
 export function InsightsPage() {
   const s = useStore();
-  const paid = s.data.orders.filter((o) => o.status === 'Completed');
+  const paid = s.data.orders.filter((o) => o.status === 'Completed' && o.payment);
+  const capabilities = s.user.capabilities;
+  const next = !capabilities || capabilities.includes('createOrder')
+    ? ['/admin/order', 'Create a new order']
+    : capabilities.includes('manageOrders')
+      ? ['/orders', 'View orders']
+      : undefined;
+  if (!paid.length)
+    return <><PageHead eyebrow="Overview" title="Operational insights" description="Busy and easy periods plus menu preferences, with sample-size warnings."/><EmptyState title="No paid orders to analyse"><p>Insights need at least one completed order with a recorded payment.</p>{next&&<Link to={next[0]}>{next[1]}</Link>}</EmptyState></>;
   const hours = Array.from({ length: 8 }, (_, i) => 8 + i * 2);
   const hourly = hours.map(
     (h) =>
