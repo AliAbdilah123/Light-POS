@@ -303,7 +303,7 @@ export function RevenuePage() {
                     style={{ height: `${Math.max(2, (x.total / peak) * 100)}%` }}
                     title={idr(x.total)}
                   />
-                  <small>{label(x.day)} · {idr(x.total)}</small>
+                  <small>{label(x.day)}</small>
                 </div>
               ))}
             </div>
