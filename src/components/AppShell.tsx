@@ -39,8 +39,6 @@ type NavRole = 'cashier' | 'manager' | 'admin' | 'kitchen' | 'display';
 
 const nav: Record<NavRole, readonly NavEntry[]> = {
   cashier: [
-    'Today',
-    ['Dashboard', '/cashier/dashboard', LayoutDashboard],
     'Service',
     ['New order', '/cashier/order', Coffee],
     ['Orders', '/orders', ReceiptText],
@@ -103,7 +101,7 @@ const nav: Record<NavRole, readonly NavEntry[]> = {
 };
 
 const pageTitles: Record<string, string> = {
-  '/cashier/dashboard': 'Dashboard',
+
   '/cashier/order': 'New order',
   '/cashier/people': 'Shift & requests',
   '/orders': 'Orders',
@@ -177,7 +175,7 @@ const pageGroups: Record<string, string> = {
   '/manager/inventory': 'Operations',
   '/manager/profitability': 'Operations',
   '/manager/sop': 'Operations',
-  '/cashier/dashboard': 'Today',
+
   '/cashier/order': 'Service',
   '/cashier/people': 'My work',
   '/orders': 'Service',

@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import {
   CheckCircle2,
   Clock3,
@@ -62,6 +61,9 @@ export function OrderEntry() {
   const [receiptHeader, setReceiptHeader] = useState('');
   const [couponCode, setCouponCode] = useState('');
   const [couponError, setCouponError] = useState('');
+  const [shiftDialog, setShiftDialog] = useState(false);
+  const [shiftCashInput, setShiftCashInput] = useState('');
+  const [shiftError, setShiftError] = useState('');
   const timer = useRef<number>();
   const start = useRef({ x: 0, y: 0, long: false });
 
@@ -96,6 +98,18 @@ export function OrderEntry() {
   );
   const held = s.data.orders.filter((o) => o.status === 'Held');
   const line = s.cart.find((l) => l.id === edit);
+  const cashierShiftRequired = s.role === 'cashier';
+  const shiftOrders = s.activeShift ? s.data.orders.filter((o) => o.shiftId === s.activeShift!.id && o.status === 'Completed') : [];
+  const shiftCash = shiftOrders.filter((o) => o.payment === 'Cash').reduce((sum, o) => sum + o.total, 0);
+  const shiftNonCash = shiftOrders.filter((o) => o.payment !== 'Cash').reduce((sum, o) => sum + o.total, 0);
+  const expectedCash = (s.activeShift?.openingCash || 0) + shiftCash;
+  const saveShift = () => {
+    const amount = Number(shiftCashInput);
+    if (!Number.isFinite(amount) || amount < 0) return setShiftError('Enter a valid cash amount.');
+    if (s.activeShift) s.update((d) => ({...d, shiftSessions: d.shiftSessions.map((shift) => shift.id === s.activeShift!.id ? {...shift, closedAt: new Date().toISOString(), closingCash: amount, variance: Math.round(amount - expectedCash)} : shift), audit: [`Shift closed · counted ${idr(amount)} · variance ${idr(Math.round(amount - expectedCash))}`, ...d.audit]}), 'Shift closed');
+    else s.update((d) => ({...d, shiftSessions: [...d.shiftSessions, {id: crypto.randomUUID(), businessId: s.business, cashierId: s.user.id, cashierName: s.user.name, openedAt: new Date().toISOString(), openingCash: amount}], audit: [`Shift opened with ${idr(amount)} opening cash`, ...d.audit]}), 'Shift opened');
+    setShiftCashInput(''); setShiftError(''); setShiftDialog(false);
+  };
 
   useEffect(() => {
     if (s.business === 'all') {
@@ -432,6 +446,8 @@ export function OrderEntry() {
           ) : undefined
         }
       />
+      {cashierShiftRequired && <div className={`shift-bar ${s.activeShift ? 'open' : ''}`} role="status"><div><strong>{s.activeShift ? 'Shift open' : 'Shift closed'}</strong><span>{s.activeShift ? `Cash ${idr(shiftCash)} · Non-cash ${idr(shiftNonCash)}` : 'Open your shift to start taking orders.'}</span></div><Button variant={s.activeShift ? 'danger' : 'primary'} onClick={() => setShiftDialog(true)}>{s.activeShift ? 'Close shift' : 'Open shift'}</Button></div>}
+      {shiftDialog && <Modal title={s.activeShift ? 'Close shift' : 'Open shift'} onClose={() => setShiftDialog(false)}><form onSubmit={(event) => { event.preventDefault(); saveShift(); }}>{shiftError && <p className="alert bad" role="alert">{shiftError}</p>}{s.activeShift && <div className="formula"><span>Expected cash</span><strong>{idr(expectedCash)}</strong></div>}<NumberInput label={s.activeShift ? 'Counted closing cash' : 'Opening cash'} min={0} value={shiftCashInput} onValueChange={(value) => { setShiftCashInput(value === '' ? '' : String(value)); setShiftError(''); }} /><div className="form-actions"><Button type="button" onClick={() => setShiftDialog(false)}>Cancel</Button><Button variant="primary" type="submit">Confirm {s.activeShift ? 'close' : 'open'}</Button></div></form></Modal>}
       {creatingMenu && (
         <Modal title="Add custom menu" onClose={() => !creatingMenuBusy && setCreatingMenu(false)}>
           {customError && <div role="alert" className="alert bad">{customError}</div>}
@@ -452,7 +468,7 @@ export function OrderEntry() {
           </form>
         </Modal>
       )}
-      <div className="order-workspace">
+      <div className={`order-workspace ${cashierShiftRequired && !s.activeShift ? 'shift-locked' : ''}`} aria-disabled={cashierShiftRequired && !s.activeShift}>
         <nav className="category-rail" aria-label="Menu categories">
           {categories.map((c) => (
             <button key={c} aria-pressed={cat === c} onClick={() => setCat(c)}>
@@ -590,13 +606,7 @@ export function OrderEntry() {
               No order types available
             </div>
           )}
-          {!s.activeShift && s.role === 'cashier' && (
-            <p className="hint" role="status">
-              No open shift.{' '}
-              <Link to="/cashier/dashboard">Open a shift</Link> to reconcile
-              cash at close.
-            </p>
-          )}
+
           {needsTable && (
             <fieldset className="table-picker">
               <legend>
@@ -1015,13 +1025,7 @@ export function OrderEntry() {
               {payError}
             </p>
           )}
-          {!s.activeShift && s.role === 'cashier' && (
-            <p className="hint" role="status">
-              No open shift — this sale is recorded but will not be reconciled
-              to a drawer.{' '}
-              <Link to="/cashier/dashboard">Open a shift</Link>.
-            </p>
-          )}
+
           <div className="cash-payment">
             <NumberInput
               label="Cash received"

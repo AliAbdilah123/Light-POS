@@ -1005,6 +1005,17 @@ export function StaffPage() {
           <p className="muted">No shifts scheduled.</p>
         )}
       </Card>
+      <Card>
+        <SectionTitle title="Cash reconciliation history" meta={`${s.data.shiftSessions.length} sessions`} />
+        {s.data.shiftSessions.length ? s.data.shiftSessions.slice().reverse().map((session) => (
+          <StatusRow
+            key={session.id}
+            title={`${session.cashierName} · ${new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Jakarta' }).format(new Date(session.openedAt))}`}
+            meta={session.closedAt ? `Opening ${idr(session.openingCash)} · Closing ${idr(session.closingCash || 0)} · Difference ${idr(session.variance || 0)}` : `Opening ${idr(session.openingCash)}`}
+            status={session.closedAt ? ((session.variance || 0) === 0 ? 'Balanced' : 'Difference') : 'Open'}
+          />
+        )) : <p className="muted">No cashier shift sessions yet.</p>}
+      </Card>
       {open && (
         <Modal title={shift ? 'Edit shift' : 'Add shift'} onClose={close}>
           <form key={editing || 'new'} onSubmit={save}>

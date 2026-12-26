@@ -9,7 +9,7 @@ const accounts=[
   ...Object.keys(businesses).flatMap(business=>['admin','cashier','manager','kitchen','display'].map(role=>[`${role}.${business}`,role,business])),
   ['manager.multi','manager','harbor']
 ];
-const landing={cashier:/Welcome,/,manager:/Service overview/,admin:/Tenant admin dashboard/,superadmin:/Business portfolio/,kitchen:/Kitchen/,display:/Menu display/};
+const landing={cashier:/Fast order entry/,manager:/Service overview/,admin:/Tenant admin dashboard/,superadmin:/Business portfolio/,kitchen:/Kitchen/,display:/Menu display/};
 const markerRoute={cashier:'cashier/order',manager:'manager/profitability',admin:'admin/menu',superadmin:'admin/menu',kitchen:'kitchen/dashboard',display:'display/dashboard'};
 
 const browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_PATH||'/snap/bin/chromium',args:['--no-sandbox']});
@@ -34,7 +34,7 @@ try{
       for(const [foreign,{marker}] of Object.entries(businesses))if(foreign!==business)assert.equal(await page.getByText(marker,{exact:true}).count(),0,`${username} leaked ${foreign} marker`);
     }
     if(role==='admin'){await selector.click();const options=await page.getByRole('listbox',{name:'Businesses'}).getByRole('option').allTextContents();assert.equal(options.length,1,`${username} tenant choices`);assert.notEqual(options[0],'All businesses',`${username} cannot see global scope`);await page.keyboard.press('Escape')}
-    if(role==='cashier'){const product=page.getByRole('button',{name:new RegExp(businesses[business].marker)}).first();await product.click();await assertVisible(page.getByRole('dialog'),`${username} allowed order customization`);await page.getByRole('button',{name:'Close'}).click()}
+    if(role==='cashier'){if(await page.getByRole('button',{name:'Open shift'}).count()){await page.getByRole('button',{name:'Open shift'}).click();await page.getByLabel('Opening cash').fill('100000');await page.getByRole('button',{name:'Confirm open'}).click()}const product=page.getByRole('button',{name:new RegExp(businesses[business].marker)}).first();await product.click();await assertVisible(page.getByRole('dialog'),`${username} allowed order customization`);await page.getByRole('button',{name:'Close dialog'}).click()}
     if(role==='manager')await assertVisible(page.getByText(/Healthy|Watch|Low/),`${username} allowed profitability view`);
     if(role==='kitchen')await assertVisible(page.getByText(businesses[business].marker,{exact:true}).locator('..'),`${username} allowed availability view`);
     if(role==='display')assert.equal(await page.getByRole('main').getByRole('button').count(),0,`${username} display must stay read-only`);

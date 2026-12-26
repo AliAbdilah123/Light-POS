@@ -79,6 +79,7 @@ export function StoreProvider({children}:{children:ReactNode}){
   const activeShift=data.shiftSessions.find(x=>!x.closedAt&&x.cashierId===session.id)||data.shiftSessions.find(x=>!x.closedAt&&x.cashierName===session.name);
   const completeOrder=(payment:'Cash'|'QRIS',tendered?:number)=>{
     if(business==='all')throw Error('Select one business before taking payment.');
+    if(roleForSession(session.role,session.capabilities)==='cashier'&&!activeShift)throw Error('Open your shift before taking payment.');
     const requiresTable=!!data.orderTypes.find(x=>x.name===service)?.requiresTable;
     if(requiresTable&&!tableIds.length)throw Error('At least one table is required.');
     if(payment==='Cash'&&tendered!==undefined){if(!Number.isFinite(tendered)||tendered<totals.total)throw Error('Cash received must cover the amount due.')}

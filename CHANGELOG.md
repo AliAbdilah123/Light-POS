@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-26 — Cashier shift workflow
+- Moved cashier open/close shift controls and active-shift cash/non-cash totals into order entry, blocked cashier ordering until a shift is open, removed the cashier dashboard, and exposed cash differences in Admin → Staff & shifts.
+- Removed page group labels and added spacing between order-entry controls and menu cards.
+
 ## 2026-12-13 — QA product improvements
 - Kept 7-day and 30-day revenue charts contained with native horizontal overflow, thinned dense labels, and accessible daily values.
 - Added visible accessible prerequisite guidance for Hold, Review & pay, and Create session QR without changing transaction rules.

@@ -373,11 +373,22 @@ describe('representative workflows',()=>{
     }
   });
   it('never escalates role from a direct unauthorized URL',async()=>{localStorage.setItem('pos-role','cashier');await renderApp('/admin/order-types');expect(screen.getByRole('heading',{name:'Access unavailable'})).toBeInTheDocument();expect(screen.queryByLabelText('Role')).not.toBeInTheDocument();expect(localStorage.getItem('pos-role')).toBe('cashier')});
-  it('omits Shift sales while keeping the other cashier metrics',async()=>{
+  it('redirects the retired cashier dashboard to order entry with shift status',async()=>{
     await renderApp('/cashier/dashboard');
-    expect(screen.getByText('Shift cash collected')).toBeInTheDocument();
-    expect(screen.getByText('Orders served by you')).toBeInTheDocument();
-    expect(screen.getByText('Cash drawer')).toBeInTheDocument();
+    expect(await screen.findByRole('heading',{name:'Fast order entry'})).toBeInTheDocument();
+    expect(screen.getByText('Shift open')).toBeInTheDocument();
+    expect(screen.queryByRole('link',{name:'Dashboard'})).not.toBeInTheDocument();
+  });
+
+  it('requires a cashier to open a shift from order entry',async()=>{
+    localStorage.setItem('light-pos-demo-v1',JSON.stringify({shiftSessions:[]}));
+    await renderApp('/cashier/order');
+    expect(screen.getByText('Shift closed')).toBeInTheDocument();
+    expect(document.querySelector('.order-workspace')).toHaveAttribute('aria-disabled','true');
+    const u=userEvent.setup();await u.click(screen.getByRole('button',{name:'Open shift'}));
+    await u.type(screen.getByLabelText('Opening cash'),'100000');await u.click(screen.getByRole('button',{name:'Confirm open'}));
+    expect(await screen.findByText('Shift open')).toBeInTheDocument();
+    expect(document.querySelector('.order-workspace')).toHaveAttribute('aria-disabled','false');
   });
 
   it('adds a product and exposes calculated checkout total',async()=>{

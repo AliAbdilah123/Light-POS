@@ -7,7 +7,6 @@ import { idr } from '../domain';
 import { cn } from '@/lib/utils';
 
 export function PageHead({
-  eyebrow,
   title,
   description,
   action,
@@ -20,7 +19,6 @@ export function PageHead({
   return (
     <header className="page-head">
       <div>
-        {eyebrow && <span className="eyebrow">{eyebrow}</span>}
         <h1>{title}</h1>
         <p>{description}</p>
       </div>
