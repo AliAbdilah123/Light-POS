@@ -1,5 +1,7 @@
 # Changelog
 
+- Fixed newly created tenants starting without order types, which hid the cashier selector and blocked Review & pay.
+
 ## 2026-12-26 — Cashier shift workflow
 - Moved cashier open/close shift controls and active-shift cash/non-cash totals into order entry, blocked cashier ordering until a shift is open, removed the cashier dashboard, and exposed cash differences in Admin → Staff & shifts.
 - Removed page group labels and added spacing between order-entry controls and menu cards.

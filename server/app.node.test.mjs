@@ -36,7 +36,7 @@ test('manages tenants and tenant users with scoped authorization and lifecycle g
   const superadmin=await login('superadmin'),headers={cookie:superadmin.cookie,'x-csrf-token':superadmin.csrf,'content-type':'application/json'};
   let response=await request('/api/tenants',{headers:{cookie:superadmin.cookie}});assert.equal(response.status,200);assert.equal((await response.json()).tenants.length,3);
   response=await request('/api/tenants',{method:'POST',headers,body:JSON.stringify({id:'e2e-cafe',name:'E2E Cafe',location:'Balikpapan'})});assert.equal(response.status,201,await response.text());
-  assert.equal((await state(superadmin,'e2e-cafe')).response.status,200);
+  const createdState=await state(superadmin,'e2e-cafe');assert.equal(createdState.response.status,200);assert.deepEqual(createdState.body.data.orderTypes.map(type=>type.name),['Dine In','Takeaway','Delivery']);
   response=await request('/api/tenants/e2e-cafe',{method:'PUT',headers,body:JSON.stringify({name:'E2E Cafe Updated',location:'Samarinda',active:true})});assert.equal(response.status,200);
   const harborAdmin=await login('admin.harbor'),adminHeaders={cookie:harborAdmin.cookie,'x-csrf-token':harborAdmin.csrf,'content-type':'application/json'};
   assert.equal((await request('/api/users?business=harbor',{headers:{cookie:harborAdmin.cookie}})).status,200);assert.equal((await request('/api/users?business=garden',{headers:{cookie:harborAdmin.cookie}})).status,403);
