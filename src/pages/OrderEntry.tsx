@@ -25,6 +25,7 @@ import { Input } from '../components/ui/input';
 import { NumberInput } from '../components/ui/number-input';
 import { Modal, PageHead, SectionTitle } from '../components/molecules';
 import { MenuImage } from '../components/MenuImage';
+import { ReservationBanner } from '../components/Reservations';
 import { useMenuImages } from '../services/menuImages';
 import { printOrder, printReason, getReceiptHeader } from '../services/printing';
 import { downloadReceiptJpg } from '../services/receiptImage';
@@ -446,6 +447,7 @@ export function OrderEntry() {
           ) : undefined
         }
       />
+      <ReservationBanner />
       {cashierShiftRequired && <div className={`shift-bar ${s.activeShift ? 'open' : ''}`} role="status"><div><strong>{s.activeShift ? 'Shift open' : 'Shift closed'}</strong><span>{s.activeShift ? `Cash ${idr(shiftCash)} · Non-cash ${idr(shiftNonCash)}` : 'Open your shift to start taking orders.'}</span></div><Button variant={s.activeShift ? 'danger' : 'primary'} onClick={() => setShiftDialog(true)}>{s.activeShift ? 'Close shift' : 'Open shift'}</Button></div>}
       {shiftDialog && <Modal title={s.activeShift ? 'Close shift' : 'Open shift'} onClose={() => setShiftDialog(false)}><form onSubmit={(event) => { event.preventDefault(); saveShift(); }}>{shiftError && <p className="alert bad" role="alert">{shiftError}</p>}{s.activeShift && <div className="formula"><span>Expected cash</span><strong>{idr(expectedCash)}</strong></div>}<NumberInput label={s.activeShift ? 'Counted closing cash' : 'Opening cash'} min={0} value={shiftCashInput} onValueChange={(value) => { setShiftCashInput(value === '' ? '' : String(value)); setShiftError(''); }} /><div className="form-actions"><Button type="button" onClick={() => setShiftDialog(false)}>Cancel</Button><Button variant="primary" type="submit">Confirm {s.activeShift ? 'close' : 'open'}</Button></div></form></Modal>}
       {creatingMenu && (

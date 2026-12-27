@@ -31,7 +31,7 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import { useStore, type Session, type Tenant } from '../store';
 import { Button } from './ui/button';
-import { dashboardPath, type Role } from '../domain';
+import { can, dashboardPath, type Role } from '../domain';
 import { Sheet, SheetContent, SheetTitle } from './ui/sheet';
 
 type NavEntry = string | readonly [string, string, LucideIcon, boolean?];
@@ -107,6 +107,7 @@ const pageTitles: Record<string, string> = {
   '/orders': 'Orders',
   '/remote-orders': 'Remote orders',
   '/seats': 'Seats',
+  '/reservations': 'Reservation history',
   '/notes': 'Notes',
   '/manager/dashboard': 'Overview',
   '/manager/revenue': 'Revenue',
@@ -181,6 +182,7 @@ const pageGroups: Record<string, string> = {
   '/orders': 'Service',
   '/remote-orders': 'Service',
   '/seats': 'Service',
+  '/reservations': 'Service',
   '/notes': 'My work',
   '/kitchen/dashboard': 'Kitchen',
   '/display/dashboard': 'Display',
@@ -460,10 +462,13 @@ function Navigation({
   onToggleCollapse?: () => void;
 }) {
   const entries: readonly NavEntry[] = nav[navRole];
+  const reservationEntry: readonly NavEntry[] = (user.capabilities ? user.capabilities.includes('manageReservations') : can(role, 'manageReservations'))
+    ? [['Reservations', '/reservations', CalendarDays] as const]
+    : [];
   const extras: readonly NavEntry[] = global
     ? ['Superadmin', ['Tenants', '/admin/tenants', Building2] as const]
     : [];
-  const items: readonly NavEntry[] = [...entries, ...extras];
+  const items: readonly NavEntry[] = [...entries, ...reservationEntry, ...extras];
   return (
     <>
       <div className="sidebar-brand">

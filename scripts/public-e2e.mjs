@@ -35,6 +35,28 @@ try{
     }
     if(role==='admin'){await selector.click();const options=await page.getByRole('listbox',{name:'Businesses'}).getByRole('option').allTextContents();assert.equal(options.length,1,`${username} tenant choices`);assert.notEqual(options[0],'All businesses',`${username} cannot see global scope`);await page.keyboard.press('Escape')}
     if(role==='cashier'){if(await page.getByRole('button',{name:'Open shift'}).count()){await page.getByRole('button',{name:'Open shift'}).click();await page.getByLabel('Opening cash').fill('100000');await page.getByRole('button',{name:'Confirm open'}).click()}const product=page.getByRole('button',{name:new RegExp(businesses[business].marker)}).first();await product.click();await assertVisible(page.getByRole('dialog'),`${username} allowed order customization`);await page.getByRole('button',{name:'Close dialog'}).click()}
+    if(username==='cashier.harbor'){
+      const guest=`E2E Guest ${Date.now()}`,when=new Date(Date.now()+86_400_000),local=new Date(when.getTime()-when.getTimezoneOffset()*60_000).toISOString().slice(0,16);
+      await page.getByRole('button',{name:/Reservations, \d+ active/}).click();
+      const dialog=page.getByRole('dialog',{name:'Reservations'}),table=dialog.getByRole('table',{name:'Reservations'});
+      await dialog.getByRole('button',{name:'New reservation'}).click();
+      const form=dialog.getByRole('form',{name:'Reservation details'});
+      await form.getByLabel('Date & time').fill(local);await form.getByLabel('Table').selectOption({index:1});await form.getByLabel('Customer name').fill(guest);await form.getByLabel('Phone (optional)').fill('+62 812 0000 1111');await form.getByLabel('Notes').fill('Public E2E reservation');
+      await form.getByRole('button',{name:'Create reservation'}).click();
+      await assertVisible(table.getByText(guest,{exact:true}),'reservation created and listed');
+      await dialog.getByRole('button',{name:`Edit ${guest}`}).click();
+      await form.getByLabel('Notes').fill('Public E2E reservation edited');await form.getByRole('button',{name:'Save reservation'}).click();
+      await assertVisible(table.getByText('Public E2E reservation edited',{exact:true}),'reservation edited');
+      await dialog.getByRole('button',{name:`Seat ${guest}`}).click();await assertVisible(dialog.getByRole('button',{name:`Complete ${guest}`}),'reservation seated');
+      await dialog.getByRole('button',{name:`Complete ${guest}`}).click();await assertVisible(dialog.getByRole('button',{name:`Delete ${guest}`}),'reservation completed');
+      await dialog.getByRole('button',{name:`Delete ${guest}`}).click();await table.getByText(guest,{exact:true}).waitFor({state:'detached',timeout:15000});
+      await page.getByRole('button',{name:'Close dialog'}).click();
+      await page.goto(new URL('reservations',base).href,{waitUntil:'networkidle'});
+      const history=page.getByRole('table',{name:'Reservation history'});
+      await assertVisible(history.getByText(guest,{exact:true}).first(),'reservation ledger keeps deleted record');
+      for(const action of ['Create','Edit','Status','Delete'])assert.ok(await history.getByText(action,{exact:true}).count(),`reservation ledger ${action} event`);
+      console.log(`PASS ${username} reservation lifecycle and ledger`);
+    }
     if(role==='manager')await assertVisible(page.getByText(/Healthy|Watch|Low/),`${username} allowed profitability view`);
     if(role==='kitchen')await assertVisible(page.getByText(businesses[business].marker,{exact:true}).locator('..'),`${username} allowed availability view`);
     if(role==='display')assert.equal(await page.getByRole('main').getByRole('button').count(),0,`${username} display must stay read-only`);

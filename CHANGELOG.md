@@ -1,5 +1,6 @@
 # Changelog
 
+- Added capability-gated reservation management on order entry with active Upcoming/Seated counts, an accessible table dialog for create/edit/delete and Upcoming → Seated → Completed or Cancelled transitions, and a separate immutable reservation history page. Reservations use dedicated SQLite tables and ledger events with server-recorded actors; kitchen and display profiles are denied without the capability.
 - Reworked the payment-complete dialog around the cashier's next task: change due is prominent, receipt details scan cleanly, and the full-width Start next order action now leads a responsive secondary-action stack.
 - Fixed newly created tenants starting without order types, which hid the cashier selector and blocked Review & pay.
 

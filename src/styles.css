@@ -1393,6 +1393,34 @@ button.table-row {
 .remote-state h1, .remote-state p { margin: 0; max-width: 480px; }
 .remote-state p { color: var(--muted); }
 @media (max-width: 700px) { .remote-admin-grid, .remote-menu-grid { grid-template-columns: 1fr; } .remote-session-card { align-items: flex-start; flex-direction: column; } .remote-session-card .form-actions { width: 100%; } .remote-session-card .form-actions .button { flex: 1; } }
+
+/* ---------- Reservations ---------- */
+.reservation-banner {
+  width: 100%; display: flex; align-items: center; gap: 14px; margin: 0 0 16px;
+  padding: 14px 18px; text-align: left; cursor: pointer;
+  color: var(--accent-ink); border: 1px solid color-mix(in oklab, var(--accent) 55%, var(--line));
+  border-radius: 14px; background: linear-gradient(115deg, var(--accent), color-mix(in oklab, var(--accent) 72%, var(--logo-via)));
+  box-shadow: var(--shadow-sm);
+}
+.reservation-banner:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
+.reservation-banner:active { transform: translateY(0); }
+.reservation-banner > span:nth-child(2) { display: grid; gap: 2px; flex: 1; }
+.reservation-banner strong { font-size: 1rem; }
+.reservation-banner small, .reservation-banner > span:last-child { color: color-mix(in oklab, var(--accent-ink) 78%, transparent); font-size: 0.78rem; }
+.reservation-banner-icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: color-mix(in oklab, white 18%, transparent); }
+.reservation-banner-icon svg { width: 20px; height: 20px; }
+.reservation-tools { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+.reservation-tools > div { display: grid; gap: 2px; }
+.reservation-tools small { color: var(--muted); }
+.reservation-modal .admin-table-wrap { margin-top: 16px; }
+.reservation-table .admin-table { min-width: 0; }
+.reservation-table .row-actions { justify-content: flex-end; }
+.reservation-history .admin-table td:first-child { white-space: nowrap; }
+@media (max-width: 700px) {
+  .reservation-banner > span:last-child { display: none; }
+  .reservation-tools { align-items: stretch; flex-direction: column; }
+  .reservation-tools .button { width: 100%; }
+}
 @media print { body * { visibility: hidden !important; } .remote-qr-print, .remote-qr-print * { visibility: visible !important; } .remote-qr-print { position: fixed; inset: 0; width: 100%; height: 100%; place-content: center; } .remote-qr-print img { width: 360px; } .remote-no-print { display: none !important; } }
 
 /* Quick action links */
