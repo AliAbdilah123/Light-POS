@@ -1114,20 +1114,34 @@ export function OrderEntry() {
       )}
 
       {receipt && (
-        <Modal title="Payment complete" onClose={() => setReceipt(undefined)}>
+        <Modal
+          title="Payment complete"
+          className="payment-complete"
+          onClose={() => setReceipt(undefined)}
+        >
           <div className="receipt">
-            <CheckCircle2 />
-            <h2>{receipt.id}</h2>
-            <p>
-              {localDateTime(receipt.createdAt)} · {receipt.service}
-              {receipt.tableIds?.length
-                ? ` · ${receipt.tableIds
-                    .map(
-                      (id) => s.data.tables.find((t) => t.id === id)?.name || id
-                    )
-                    .join(', ')}`
-                : ''}
-            </p>
+            <div className="receipt-success">
+              <CheckCircle2 />
+              <div>
+                <h2>{receipt.id}</h2>
+                <p>
+                  {localDateTime(receipt.createdAt)} · {receipt.service}
+                  {receipt.tableIds?.length
+                    ? ` · ${receipt.tableIds
+                        .map(
+                          (id) => s.data.tables.find((t) => t.id === id)?.name || id
+                        )
+                        .join(', ')}`
+                    : ''}
+                </p>
+              </div>
+            </div>
+            {receipt.change ? (
+              <div className="change-due">
+                <span>Change due</span>
+                <strong>{idr(receipt.change)}</strong>
+              </div>
+            ) : null}
             <div className="receipt-lines">
               {receipt.lines.map((l) => (
                 <div className="receipt-line" key={l.id}>
@@ -1155,12 +1169,6 @@ export function OrderEntry() {
                 <span>{receipt.payment}</span>
                 <b>{idr(receipt.tendered ?? receipt.total)}</b>
               </div>
-              {receipt.change ? (
-                <div className="receipt-line">
-                  <span>Change</span>
-                  <b>{idr(receipt.change)}</b>
-                </div>
-              ) : null}
             </div>
             <p className="muted">
               Cashier {receipt.cashierName || '—'}
@@ -1171,7 +1179,11 @@ export function OrderEntry() {
                 {printNotice}
               </p>
             )}
-            <div className="form-actions">
+            <div className="receipt-actions">
+              <Button variant="primary" onClick={() => setReceipt(undefined)}>
+                Start next order
+              </Button>
+              <div className="receipt-tools">
               <Button onClick={() => void printReceiptCopy('receipt')}>
                 Print receipt
               </Button>
@@ -1179,10 +1191,8 @@ export function OrderEntry() {
                 Print kitchen order
               </Button>
               <Button onClick={saveReceiptJpg}>Save receipt as JPG</Button>
+              </div>
             </div>
-            <Button variant="primary" onClick={() => setReceipt(undefined)}>
-              Start next order
-            </Button>
           </div>
         </Modal>
       )}

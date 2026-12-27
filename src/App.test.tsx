@@ -162,6 +162,8 @@ describe('representative workflows',()=>{
     await waitFor(()=>expect(printRequests.filter(request=>request.auto)).toHaveLength(2));
     expect(printRequests.filter(request=>request.auto).map(request=>request.type).sort()).toEqual(['kitchen','receipt']);
     expect(screen.getByRole('button',{name:'Save receipt as JPG'})).toBeInTheDocument();
+    const actions=screen.getByRole('button',{name:'Start next order'}).parentElement!;
+    expect(actions.firstElementChild).toHaveTextContent('Start next order');
     await u.click(screen.getByRole('button',{name:'Print receipt'}));
     await waitFor(()=>expect(printRequests.some(request=>!request.auto&&request.type==='receipt')).toBe(true));
     await u.click(screen.getByRole('button',{name:'Print kitchen order'}));

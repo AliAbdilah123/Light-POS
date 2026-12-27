@@ -1,5 +1,6 @@
 # Changelog
 
+- Reworked the payment-complete dialog around the cashier's next task: change due is prominent, receipt details scan cleanly, and the full-width Start next order action now leads a responsive secondary-action stack.
 - Fixed newly created tenants starting without order types, which hid the cashier selector and blocked Review & pay.
 
 ## 2026-12-26 — Cashier shift workflow
